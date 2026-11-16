@@ -216,4 +216,15 @@ Route::prefix('{school}')
             Route::get('/income-vs-expense', [ReportController::class, 'incomeVsExpense'])->name('income-vs-expense');
             Route::get('/payroll', [ReportController::class, 'payroll'])->name('payroll');
         });
+
+        // =================== AI CHAT ASSISTANT ===================
+        Route::prefix('ai')->name('ai.')->group(function () {
+            Route::get('/chat',                                         [\App\Http\Controllers\School\AIChatController::class, 'index'])->name('chat');
+            Route::get('/conversations',                                [\App\Http\Controllers\School\AIChatController::class, 'listConversations'])->name('conversations.index');
+            Route::post('/conversations',                               [\App\Http\Controllers\School\AIChatController::class, 'createConversation'])->name('conversations.store');
+            Route::get('/conversations/{conversationId}',                 [\App\Http\Controllers\School\AIChatController::class, 'showConversation'])->name('conversations.show');
+            Route::delete('/conversations/{conversationId}',              [\App\Http\Controllers\School\AIChatController::class, 'deleteConversation'])->name('conversations.destroy');
+            Route::post('/messages',                                          [\App\Http\Controllers\School\AIChatController::class, 'sendMessage'])->name('messages.store');
+            Route::get('/conversations/{conversationId}/messages',        [\App\Http\Controllers\School\AIChatController::class, 'listMessages'])->name('messages.index');
+        });
     });

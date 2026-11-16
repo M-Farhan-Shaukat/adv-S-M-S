@@ -15,6 +15,11 @@ class SetSchoolForTesting
      */
     public function handle($request, Closure $next)
     {
+        // Only active in the testing environment — no-op everywhere else.
+        if (!app()->environment('testing')) {
+            return $next($request);
+        }
+
         if (!app()->bound('school')) {
             $school = \App\Models\School::first();
             app()->instance('school', $school);
