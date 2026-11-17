@@ -90,7 +90,7 @@ class AIChatService
                     // Add to in-memory context
                     $apiMessages[] = [
                         'role'       => 'assistant',
-                        'content'    => $message['content'] ?? null,
+                        'content'    => $message['content'] ?? '',
                         'tool_calls' => $message['tool_calls'],
                     ];
 

@@ -183,8 +183,10 @@
 
             <div class="sidebar-section">Reports</div>
             <li><a href="{{ route('school.reports.income', $slug) }}" class="nav-link {{ request()->routeIs('school.reports.income') ? 'active' : '' }}"><i class="bi bi-graph-up-arrow"></i> Income</a></li>
-            <li><a href="{{ route('school.reports.expense', $slug) }}" class="nav-link {{ request()->routeIs('school.reports.expense') ? 'active' : '' }}"><i class="bi bi-graph-down-arrow"></i> Expenses</a></li>
+            <li><a href="{{ route('school.reports.expense', $slug) }}" class="nav-link {{ request()->routeIs('school.reports.expense') ? 'active' : '' }}"><i class="bi bi-graph-down-arrow"></i> Expenses Report</a></li>
             <li><a href="{{ route('school.reports.income-vs-expense', $slug) }}" class="nav-link {{ request()->routeIs('school.reports.income-vs-expense') ? 'active' : '' }}"><i class="bi bi-bar-chart-line"></i> P&L Report</a></li>
+            <li><a href="{{ route('school.expenses.index', $slug) }}" class="nav-link {{ request()->routeIs('school.expenses.*') ? 'active' : '' }}"><i class="bi bi-cash-coin"></i> Manage Expenses</a></li>
+            <li><a href="{{ route('school.recheck-requests.index', $slug) }}" class="nav-link {{ request()->routeIs('school.recheck-requests.*') ? 'active' : '' }}"><i class="bi bi-arrow-repeat"></i> Recheck Requests</a></li>
 
             <div class="sidebar-section">AI Assistant</div>
             <li><a href="{{ route('school.ai.chat', $slug) }}" class="nav-link {{ request()->routeIs('school.ai.*') ? 'active' : '' }}" style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);"><i class="bi bi-stars text-success"></i> <span class="text-success fw-semibold">AI Chat Assistant</span></a></li>

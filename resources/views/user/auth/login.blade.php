@@ -1,259 +1,286 @@
-@extends('user.layouts.app')
-
-@section('title', 'Login')
-
-@section('content')
-    <div class="container py-3 py-md-5">
-        <div class="row justify-content-center">
-            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
-                <!-- Login Card -->
-                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                    <div class="card-body p-3 p-sm-4 p-md-5">
-                        <!-- Header -->
-                        <div class="text-center mb-3 mb-md-4">
-                            <div class="icon-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-2 mb-md-3"
-                                 style="width: 55px; height: 55px;">
-                                <i class="bi bi-shield-lock fs-3"></i>
-                            </div>
-                            <h3 class="fw-bold mb-1 fs-4 fs-md-3">Welcome Back</h3>
-                            <p class="text-muted small mb-0">Sign in to your account</p>
-                        </div>
-
-                        <!-- Error Messages -->
-                        @if ($errors->any())
-                            <div class="alert alert-danger alert-dismissible fade show py-2 px-3 mb-3 small" role="alert">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-exclamation-triangle me-2 flex-shrink-0"></i>
-                                    <span class="flex-grow-1">{{ $errors->first() }}</span>
-                                </div>
-                                <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-
-                        <!-- Session Messages -->
-                        @if (session('status'))
-                            <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-3 small" role="alert">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-check-circle me-2 flex-shrink-0"></i>
-                                    <span class="flex-grow-1">{{ session('status') }}</span>
-                                </div>
-                                <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        @endif
-
-                        <!-- Login Form -->
-                        <form method="POST" action="{{ route('login.store') }}">
-                            @csrf
-
-                            <!-- Email -->
-                            <div class="form-group mb-3">
-                                <label class="form-label fw-medium small text-secondary mb-1">Email Address</label>
-                                <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light border-end-0 ps-3">
-                                        <i class="bi bi-envelope text-muted"></i>
-                                    </span>
-                                    <input type="email" name="email"
-                                           class="form-control border-start-0 @error('email') is-invalid @enderror"
-                                           placeholder="your@email.com"
-                                           value="{{ old('email') }}"
-                                           required
-                                           autofocus>
-                                    @error('email')
-                                    <div class="invalid-feedback small">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Password -->
-                            <div class="form-group mb-3">
-                                <label class="form-label fw-medium small text-secondary mb-1">Password</label>
-                                <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light border-end-0 ps-3">
-                                        <i class="bi bi-lock text-muted"></i>
-                                    </span>
-                                    <input type="password" name="password"
-                                           class="form-control border-start-0 @error('password') is-invalid @enderror"
-                                           placeholder="••••••••"
-                                           required>
-                                    <button class="btn btn-outline-secondary bg-light border"
-                                            type="button"
-                                            onclick="togglePassword(this)"
-                                            style="border-top-right-radius: 0.375rem; border-bottom-right-radius: 0.375rem;">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                    @error('password')
-                                    <div class="invalid-feedback small">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <!-- Remember & Forgot -->
-                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-2">
-                                <div class="form-check">
-                                    <input type="checkbox" name="remember" class="form-check-input" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                                    <label class="form-check-label small text-muted" for="remember">
-                                        Remember me
-                                    </label>
-                                </div>
-                                <a href="{{ route('password.request') }}" class="text-decoration-none small">
-                                    <i class="bi bi-question-circle me-1"></i>Forgot password?
-                                </a>
-                            </div>
-
-                            <!-- Submit Button -->
-                            <button type="submit" class="btn btn-primary w-100 py-2 py-md-2 fw-medium rounded-3">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>
-                                Sign In
-                            </button>
-                        </form>
-
-                        <!-- Divider -->
-                        {{--<div class="position-relative my-4">
-                            <hr class="opacity-25">
-                            <div class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
-                                or
-                            </div>
-                        </div>--}}
-
-                        <!-- Register Link -->
-                        {{--<div class="text-center">
-                            <p class="text-muted small mb-1">Don't have an account?</p>
-                            <a href="{{ route('register') }}" class="btn btn-outline-primary btn-sm py-2 px-4 rounded-3">
-                                <i class="bi bi-person-plus me-1"></i>
-                                Create Account
-                            </a>
-                        </div>--}}
-                    </div>
-                </div>
-
-                <!-- Footer Note -->
-                <div class="text-center mt-3">
-                    <small class="text-muted">
-                        <i class="bi bi-shield-lock me-1"></i>
-                        Secure, encrypted connection
-                    </small>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function togglePassword(element) {
-            const passwordInput = element.closest('.input-group').querySelector('input[name="password"]');
-            const icon = element.querySelector('i');
-
-            if (passwordInput) {
-                if (passwordInput.type === 'password') {
-                    passwordInput.type = 'text';
-                    icon.classList.remove('bi-eye');
-                    icon.classList.add('bi-eye-slash');
-                } else {
-                    passwordInput.type = 'password';
-                    icon.classList.remove('bi-eye-slash');
-                    icon.classList.add('bi-eye');
-                }
-            }
-        }
-    </script>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — School Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        .card {
-            border-radius: 20px !important;
-            transition: all 0.3s ease;
-        }
+        * { box-sizing: border-box; }
 
-        .icon-circle {
-            border-radius: 50%;
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f8;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
+        .login-wrapper {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Left panel */
+        .login-brand {
+            flex: 1;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 60%, #10b981 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            color: #fff;
+        }
+        .login-brand .brand-icon {
+            width: 80px; height: 80px;
+            background: rgba(255,255,255,.15);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+            border: 2px solid rgba(255,255,255,.25);
+        }
+        .login-brand h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+        .login-brand p  { font-size: .95rem; opacity: .8; text-align: center; max-width: 320px; margin-bottom: 40px; }
+
+        .feature-list { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 320px; }
+        .feature-list li {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.1);
+            font-size: .88rem; opacity: .9;
+        }
+        .feature-list li:last-child { border-bottom: none; }
+        .feature-list li i { font-size: 1.1rem; opacity: .8; flex-shrink: 0; }
+
+        /* Right panel */
+        .login-form-panel {
+            width: 460px;
+            min-width: 460px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 48px;
+            box-shadow: -4px 0 24px rgba(0,0,0,.06);
+        }
+
+        .login-form-panel .form-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .login-form-panel .form-subtitle {
+            font-size: .88rem;
+            color: #64748b;
+            margin-bottom: 32px;
+        }
+
+        .form-floating > label { color: #64748b; font-size: .88rem; }
+        .form-control {
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            padding: .75rem 1rem;
+            font-size: .92rem;
+            transition: border-color .15s;
+        }
         .form-control:focus {
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
-            border-color: #667eea;
+            border-color: #2d6a9f;
+            box-shadow: 0 0 0 3px rgba(45,106,159,.1);
         }
+        .form-control.is-invalid { border-color: #dc3545; }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        .password-toggle {
+            position: absolute;
+            right: 14px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: #94a3b8; cursor: pointer; font-size: 1rem;
+            z-index: 5;
+        }
+        .password-toggle:hover { color: #2d6a9f; }
+
+        .btn-login {
+            width: 100%;
+            padding: .75rem;
+            border-radius: 10px;
+            font-size: .95rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
             border: none;
-            transition: all 0.3s;
+            color: #fff;
+            transition: all .2s;
+            margin-top: 8px;
+        }
+        .btn-login:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,106,159,.35); }
+        .btn-login:disabled { opacity: .7; transform: none; }
+
+        .role-badges {
+            display: flex; flex-wrap: wrap; gap: 6px;
+            justify-content: center; margin-top: 28px;
+        }
+        .role-badge {
+            font-size: .72rem; padding: 3px 10px;
+            border-radius: 20px; border: 1px solid #e2e8f0;
+            color: #64748b; background: #f8fafc;
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-        }
+        .forgot-link { font-size: .82rem; color: #2d6a9f; text-decoration: none; }
+        .forgot-link:hover { text-decoration: underline; }
 
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
-        .btn-outline-primary {
-            border: 1.5px solid #667eea;
-            color: #667eea;
-        }
-
-        .btn-outline-primary:hover {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-color: transparent;
-        }
-
-        .input-group-text {
-            border-top-left-radius: 10px;
-            border-bottom-left-radius: 10px;
-        }
-
-        .input-group .btn {
-            border-top-right-radius: 10px;
-            border-bottom-right-radius: 10px;
-            border: 1px solid #dee2e6;
-            border-left: none;
-        }
-
-        .form-check-input:checked {
-            background-color: #667eea;
-            border-color: #667eea;
-        }
-
-        @media (max-width: 575.98px) {
-            .card-body {
-                padding: 1.5rem !important;
-            }
-
-            .icon-circle {
-                width: 50px !important;
-                height: 50px !important;
-            }
-
-            .icon-circle i {
-                font-size: 1.5rem !important;
-            }
-
-            h3 {
-                font-size: 1.35rem !important;
-            }
-        }
-
-        @media (min-width: 576px) and (max-width: 767.98px) {
-            .card-body {
-                padding: 2rem !important;
-            }
-        }
-
-        /* Touch-friendly improvements */
-        .btn, .form-check, a {
-            cursor: pointer;
-        }
-
-        .input-group .btn {
-            padding: 0.375rem 0.75rem;
-        }
-
-        @media (max-width: 576px) {
-            .input-group .btn {
-                padding: 0.375rem 0.6rem;
-            }
+        @media (max-width: 768px) {
+            .login-brand { display: none; }
+            .login-form-panel { width: 100%; min-width: unset; padding: 40px 24px; box-shadow: none; }
+            .login-wrapper { justify-content: center; }
         }
     </style>
-@endsection
+</head>
+<body>
+<div class="login-wrapper">
+
+    {{-- ── Left brand panel ── --}}
+    <div class="login-brand">
+        <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <h1>School Management</h1>
+        <p>Your all-in-one platform for managing students, teachers, fees, attendance and more.</p>
+        <ul class="feature-list">
+            <li><i class="bi bi-people-fill"></i> Student & Teacher Management</li>
+            <li><i class="bi bi-calendar-check-fill"></i> Attendance Tracking</li>
+            <li><i class="bi bi-receipt"></i> Fee & Payment System</li>
+            <li><i class="bi bi-graph-up"></i> Exam Results & Reports</li>
+            <li><i class="bi bi-stars"></i> AI School Assistant</li>
+        </ul>
+    </div>
+
+    {{-- ── Right form panel ── --}}
+    <div class="login-form-panel">
+        <div class="text-center mb-1">
+            <i class="bi bi-shield-lock-fill" style="font-size:2.2rem; color:#2d6a9f;"></i>
+        </div>
+        <div class="form-title text-center mt-2">Welcome Back</div>
+        <div class="form-subtitle text-center">Sign in to your account</div>
+
+        {{-- Alerts --}}
+        @if($errors->any())
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3 w-100" style="font-size:.85rem;">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span>{{ $errors->first() }}</span>
+        </div>
+        @endif
+
+        @if(session('success'))
+        <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3 w-100" style="font-size:.85rem;">
+            <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+        @endif
+
+        @if(session('error'))
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3 w-100" style="font-size:.85rem;">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+        @endif
+
+        {{-- Login form --}}
+        <form method="POST" action="{{ route('login.store') }}" class="w-100" id="loginForm">
+            @csrf
+
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0" style="border-radius:10px 0 0 10px;">
+                        <i class="bi bi-envelope text-muted"></i>
+                    </span>
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control border-start-0 @error('email') is-invalid @enderror"
+                        style="border-radius:0 10px 10px 0;"
+                        placeholder="your@email.com"
+                        value="{{ old('email') }}"
+                        required
+                        autofocus
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold text-secondary mb-0">Password</label>
+                    <a href="{{ route('password.request') }}" class="forgot-link">Forgot password?</a>
+                </div>
+                <div class="input-group position-relative">
+                    <span class="input-group-text bg-light border-end-0" style="border-radius:10px 0 0 10px;">
+                        <i class="bi bi-lock text-muted"></i>
+                    </span>
+                    <input
+                        type="password"
+                        name="password"
+                        id="passwordInput"
+                        class="form-control border-start-0 pe-5 @error('password') is-invalid @enderror"
+                        style="border-radius:0 10px 10px 0;"
+                        placeholder="••••••••"
+                        required
+                    >
+                    <button type="button" class="password-toggle" onclick="togglePassword()" tabindex="-1">
+                        <i class="bi bi-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                    <label class="form-check-label small text-secondary" for="remember">Remember me</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">
+                <span id="loginBtnText"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span>
+                <span id="loginBtnSpinner" class="d-none">
+                    <span class="spinner-border spinner-border-sm me-2"></span>Signing in…
+                </span>
+            </button>
+        </form>
+
+        <div class="role-badges mt-4">
+            <span class="role-badge"><i class="bi bi-person-gear me-1"></i>Admin</span>
+            <span class="role-badge"><i class="bi bi-person-badge me-1"></i>Principal</span>
+            <span class="role-badge"><i class="bi bi-person-workspace me-1"></i>Teacher</span>
+            <span class="role-badge"><i class="bi bi-person-lines-fill me-1"></i>Staff</span>
+            <span class="role-badge"><i class="bi bi-people me-1"></i>Parent</span>
+            <span class="role-badge"><i class="bi bi-mortarboard me-1"></i>Student</span>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePassword() {
+    const input = document.getElementById('passwordInput');
+    const icon  = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+
+document.getElementById('loginForm').addEventListener('submit', function() {
+    const btn = document.getElementById('loginBtn');
+    document.getElementById('loginBtnText').classList.add('d-none');
+    document.getElementById('loginBtnSpinner').classList.remove('d-none');
+    btn.disabled = true;
+});
+</script>
+</body>
+</html>

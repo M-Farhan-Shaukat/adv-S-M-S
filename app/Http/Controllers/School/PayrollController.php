@@ -93,4 +93,19 @@ class PayrollController extends Controller
         $payroll->load('teacher', 'school', 'session');
         return view('school.payroll.show', compact('payroll', 'school'));
     }
+
+    public function markPaid(\Illuminate\Http\Request $request, string $school, TeacherPayroll $payroll)
+    {
+        if ($payroll->school_id !== app('school')->id) { abort(403); }
+
+        $validated = $request->validate([
+            'paid_date'          => ['required', 'date'],
+            'payment_reference'  => ['nullable', 'string', 'max:255'],
+            'payment_notes'      => ['nullable', 'string'],
+        ]);
+
+        $payroll->update(array_merge($validated, ['payment_status' => 'paid']));
+
+        return back()->with('success', 'Payroll marked as paid.');
+    }
 }

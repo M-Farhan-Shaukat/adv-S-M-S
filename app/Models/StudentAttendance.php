@@ -13,6 +13,8 @@ class StudentAttendance extends Model
     protected $fillable = [
         'school_id', 'student_id', 'school_session_id', 'section_id',
         'date', 'status', 'remarks',
+        'check_in_at', 'check_out_at', 'expected_check_in_at', 'expected_check_out_at',
+        'is_late', 'is_early_departure', 'recorded_by',
     ];
 
     public function student() { return $this->belongsTo(Student::class); }

@@ -14,7 +14,7 @@ class TeacherPayroll extends Model
     protected $fillable = [
         'teacher_id', 'school_id', 'school_session_id',
         'month', 'year', 'total_minutes', 'gross_salary',
-        'deduction', 'net_salary', 'required_minutes', 'short_minutes',
+        'deduction', 'net_salary', 'payment_status', 'paid_date', 'payment_reference', 'payment_notes', 'required_minutes', 'short_minutes',
     ];
 
     public function teacher() { return $this->belongsTo(Teacher::class); }

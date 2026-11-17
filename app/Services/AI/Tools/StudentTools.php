@@ -118,11 +118,12 @@ class StudentTools
         $totalStaff     = Staff::where('school_id', $school->id)->count();
         $activeStaff    = Staff::where('school_id', $school->id)->where('is_active', true)->count();
 
-        // Class-wise student counts
-        $classWise = \App\Models\StudentEnrollment::query()
+        // Class-wise student counts — use raw DB to avoid ambiguous school_id from global scope
+        $classWise = \DB::table('student_enrollments')
             ->join('school_classes', 'student_enrollments.school_class_id', '=', 'school_classes.id')
             ->where('student_enrollments.school_id', $school->id)
             ->where('student_enrollments.is_current', true)
+            ->whereNull('student_enrollments.deleted_at')
             ->groupBy('school_classes.id', 'school_classes.name')
             ->selectRaw('school_classes.name as class_name, COUNT(*) as student_count')
             ->orderBy('school_classes.name')

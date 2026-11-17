@@ -57,8 +57,8 @@ class ConversationService
             'conversation_id' => $conversation->id,
             'role'            => $role,
             'content'         => $content,
-            'tool_calls'      => $toolCalls,
-            'metadata'        => $metadata,
+            'tool_calls'       => $toolCalls,
+            'metadata'         => $metadata,
         ]);
 
         $conversation->update(['last_message_at' => now()]);
@@ -67,18 +67,30 @@ class ConversationService
     }
 
     /**
-     * Load the conversation history in Groq API format.
-     * Never sends more than the most recent N messages to keep prompts concise.
+     * Load conversation history in Groq API format.
+     *
+     * Only includes user and assistant TEXT messages — tool messages and
+     * assistant tool-call messages are excluded to avoid format errors
+     * (missing tool_call_id) when replaying history in follow-up turns.
+     * The model can still call tools for new queries based on context.
      */
-    public function getApiMessages(AIConversation $conversation, int $limit = 40): array
+    public function getApiMessages(AIConversation $conversation, int $limit = 20): array
     {
         return AIMessage::where('conversation_id', $conversation->id)
+            ->whereIn('role', ['user', 'assistant'])
+            ->whereNotNull('content')
+            ->where('content', '!=', '')
             ->orderByDesc('id')
             ->limit($limit)
             ->get()
             ->reverse()
             ->values()
-            ->map(fn(AIMessage $m) => $m->toApiFormat())
+            ->map(function (AIMessage $m) {
+                return [
+                    'role'    => $m->role,
+                    'content' => $m->content,
+                ];
+            })
             ->toArray();
     }
 

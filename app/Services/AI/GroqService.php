@@ -88,9 +88,17 @@ class GroqService
             $durationMs = (int) ((microtime(true) - $start) * 1000);
 
             if ($response->status() === 429) {
-                $status = 'rate_limited';
-                $this->logUsage($schoolId, $userId, $convId, 0, 0, 0, $durationMs, $status);
-                throw new \RuntimeException('AI provider rate limit reached. Please try again shortly.');
+                // Retry once after a short delay
+                Log::info('AI: Rate limited, waiting 5s and retrying...');
+                sleep(5);
+                $response = $this->sendRequest($payload);
+                $durationMs = (int) ((microtime(true) - $start) * 1000);
+
+                if ($response->status() === 429) {
+                    $status = 'rate_limited';
+                    $this->logUsage($schoolId, $userId, $convId, 0, 0, 0, $durationMs, $status);
+                    throw new \RuntimeException('Server bohot zyada requests pe限制 ho gaya. Thodi der baad try karein.');
+                }
             }
 
             if (!$response->successful()) {
@@ -100,6 +108,7 @@ class GroqService
                     'provider' => $this->provider,
                     'status'   => $response->status(),
                     'school'   => $schoolId,
+                    'body'     => substr($response->body(), 0, 500),
                 ]);
 
                 // If Groq fails with 401, try Ollama fallback once

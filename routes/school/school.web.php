@@ -20,7 +20,7 @@ use App\Http\Controllers\School\TeacherController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('{school}')
-    ->middleware(['identify.school', 'auth'])
+    ->middleware(['identify.school', 'auth', 'role:admin,principal,staff,manager'])
     ->name('school.')
     ->group(function () {
 
@@ -125,6 +125,7 @@ Route::prefix('{school}')
             Route::get('/', [PayrollController::class, 'index'])->name('index');
             Route::post('/generate', [PayrollController::class, 'generate'])->name('generate');
             Route::get('/{payroll}', [PayrollController::class, 'show'])->name('show');
+            Route::post('/{payroll}/mark-paid', [PayrollController::class, 'markPaid'])->name('mark-paid');
         });
 
         // =================== STAFF ===================
@@ -217,6 +218,24 @@ Route::prefix('{school}')
             Route::get('/payroll', [ReportController::class, 'payroll'])->name('payroll');
         });
 
+        // =================== EXPENSES ===================
+        Route::prefix('expenses')->name('expenses.')->group(function () {
+            Route::get('/',                 [\App\Http\Controllers\School\ExpenseController::class, 'index'])->name('index');
+            Route::get('/create',           [\App\Http\Controllers\School\ExpenseController::class, 'create'])->name('create');
+            Route::post('/',                [\App\Http\Controllers\School\ExpenseController::class, 'store'])->name('store');
+            Route::get('/{expense}/edit',   [\App\Http\Controllers\School\ExpenseController::class, 'edit'])->name('edit');
+            Route::put('/{expense}',        [\App\Http\Controllers\School\ExpenseController::class, 'update'])->name('update');
+            Route::delete('/{expense}',     [\App\Http\Controllers\School\ExpenseController::class, 'destroy'])->name('destroy');
+            Route::post('/categories',      [\App\Http\Controllers\School\ExpenseController::class, 'storeCategory'])->name('categories.store');
+        });
+
+        // =================== RECHECK REQUESTS ===================
+        Route::prefix('recheck-requests')->name('recheck-requests.')->group(function () {
+            Route::get('/',                               [\App\Http\Controllers\School\RecheckRequestController::class, 'index'])->name('index');
+            Route::post('/{recheckRequest}/approve',      [\App\Http\Controllers\School\RecheckRequestController::class, 'approve'])->name('approve');
+            Route::post('/{recheckRequest}/reject',       [\App\Http\Controllers\School\RecheckRequestController::class, 'reject'])->name('reject');
+        });
+
         // =================== AI CHAT ASSISTANT ===================
         Route::prefix('ai')->name('ai.')->group(function () {
             Route::get('/chat',                                         [\App\Http\Controllers\School\AIChatController::class, 'index'])->name('chat');
@@ -226,5 +245,7 @@ Route::prefix('{school}')
             Route::delete('/conversations/{conversationId}',              [\App\Http\Controllers\School\AIChatController::class, 'deleteConversation'])->name('conversations.destroy');
             Route::post('/messages',                                          [\App\Http\Controllers\School\AIChatController::class, 'sendMessage'])->name('messages.store');
             Route::get('/conversations/{conversationId}/messages',        [\App\Http\Controllers\School\AIChatController::class, 'listMessages'])->name('messages.index');
+            Route::get('/conversations/{conversationId}/export/csv',       [\App\Http\Controllers\School\AIChatController::class, 'exportCsv'])->name('export.csv');
+            Route::get('/conversations/{conversationId}/export/pdf',       [\App\Http\Controllers\School\AIChatController::class, 'exportPdf'])->name('export.pdf');
         });
     });
